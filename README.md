@@ -64,7 +64,6 @@ repo:
     - README
   mainBranch:
     - master
-    - main
   ignore:
     - foo
   unlisted:
@@ -73,6 +72,7 @@ dirs:
   templates: ./templates
   static: ./static
 meta:
+  favicon: favicon.svg
   title: git good
   description: come get your free software
   syntaxHighlight: monokailight

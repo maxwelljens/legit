@@ -11,8 +11,10 @@ dirs:
   templates: ./templates
   static: ./static
 meta:
+  favicon: favicon.svg
   title: legit
   description: Oui, il est le git!
+  syntaxHighlight: monokailight
 server:
   name: example.org
   host: 0.0.0.0

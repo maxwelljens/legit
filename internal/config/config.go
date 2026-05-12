@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/viper"
 )
@@ -23,6 +24,10 @@ type Config struct {
 		Title           string `mapstructure:"title"`
 		Description     string `mapstructure:"description"`
 		SyntaxHighlight string `mapstructure:"syntaxHighlight"`
+		Favicon         string `mapstructure:"favicon"`
+
+		FaviconHref string
+		FaviconType string
 	} `mapstructure:"meta"`
 	Server struct {
 		Name string `mapstructure:"name,omitempty"`
@@ -55,6 +60,22 @@ func Read(f string) (*Config, error) {
 	}
 	if c.Dirs.Static, err = filepath.Abs(c.Dirs.Static); err != nil {
 		return nil, err
+	}
+
+	// Default favicon and compute MIME type
+	if c.Meta.Favicon == "" {
+		c.Meta.Favicon = "favicon.svg"
+	}
+	c.Meta.FaviconHref = "/static/" + c.Meta.Favicon
+	switch strings.ToLower(filepath.Ext(c.Meta.Favicon)) {
+	case ".svg":
+		c.Meta.FaviconType = "image/svg+xml"
+	case ".png":
+		c.Meta.FaviconType = "image/png"
+	case ".jpg", ".jpeg":
+		c.Meta.FaviconType = "image/jpeg"
+	default:
+		c.Meta.FaviconType = "image/x-icon"
 	}
 
 	return c, nil
