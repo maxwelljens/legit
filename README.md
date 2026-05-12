@@ -31,8 +31,8 @@ go build -o legit
 ./legit --config ./config.yaml
 ```
 
-You'll need a `config.yaml` (see [Configuration](#configuration)) and at least
-one bare git repo in your `scanPath`.
+You'll need a `config.yaml` (see below) and at least one bare git repo in your
+`scanPath`.
 
 ## Features
 
@@ -101,7 +101,7 @@ git clone https://git.example.com/my-repo
 ```
 
 **Things to know:**
-- Cloning only works with **bare repos** (a limitation of git itself — non-bare
+- Cloning only works with **bare repos** (a limitation of git itself, non-bare
   repos still display fine in the web UI).
 - Pushing over HTTPS is deliberately **disabled**. Use SSH.
 - Run legit behind a TLS-terminating proxy (nginx, relayd, etc.).
@@ -159,7 +159,9 @@ routes them to the git backend, or renders the web UI otherwise.
 
 ## Licence
 
-Original code (c) Anirudh Oppiliappan — MIT.
-Modifications (c) Maxwell Jensen — [European Union Public Licence 1.2](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+Original code (c) Anirudh Oppiliappan under MIT Licence.
 
-See `license` and `NOTICE` for details.
+Modifications (c) Maxwell Jensen under [European Union Public Licence
+1.2](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+
+See `LICENCE.txt` for details.
