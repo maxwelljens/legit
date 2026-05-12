@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"path/filepath"
 
-	"git.icyphox.sh/legit/git/service"
+	"codeberg.org/maxwelljensen/legit/internal/git/service"
 	securejoin "github.com/cyphar/filepath-securejoin"
 )
 

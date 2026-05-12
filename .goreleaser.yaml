@@ -2,10 +2,11 @@ version: 2
 
 builds:
   - binary: legit
+    main: ./cmd/legit
     env:
       - CGO_ENABLED=0
     ldflags:
-      - -s -w -X main.buildDate={{.Date}} -X main.version={{.Version}}
+      - -s -w -X codeberg.org/maxwelljensen/legit/cmd/legit.main.buildDate={{.Date}} -X codeberg.org/maxwelljensen/legit/cmd/legit.main.version={{.Version}}
     goos:
       - linux
       - darwin

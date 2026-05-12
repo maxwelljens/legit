@@ -1,9 +1,10 @@
-module git.icyphox.sh/legit
+module codeberg.org/maxwelljensen/legit
 
 go 1.23.0
 
 require (
 	github.com/alecthomas/chroma/v2 v2.14.0
+	github.com/alexflint/go-arg v1.6.1
 	github.com/bluekeyes/go-gitdiff v0.8.0
 	github.com/cyphar/filepath-securejoin v0.4.1
 	github.com/dustin/go-humanize v1.0.1
@@ -18,7 +19,6 @@ require (
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/ProtonMail/go-crypto v1.1.5 // indirect
 	github.com/acomagu/bufpipe v1.0.4 // indirect
-	github.com/alexflint/go-arg v1.6.1 // indirect
 	github.com/alexflint/go-scalar v1.2.0 // indirect
 	github.com/aymerick/douceur v0.2.0 // indirect
 	github.com/cloudflare/circl v1.6.0 // indirect

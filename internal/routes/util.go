@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"git.icyphox.sh/legit/git"
+	"codeberg.org/maxwelljensen/legit/internal/git"
 )
 
 func isGoModule(gr *git.GitRepo) bool {

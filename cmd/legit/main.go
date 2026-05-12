@@ -5,8 +5,8 @@ import (
 	"log"
 	"net/http"
 
-	"git.icyphox.sh/legit/config"
-	"git.icyphox.sh/legit/routes"
+	"codeberg.org/maxwelljensen/legit/internal/config"
+	"codeberg.org/maxwelljensen/legit/internal/routes"
 	"github.com/alexflint/go-arg"
 )
 
@@ -17,10 +17,6 @@ var (
 
 type args struct {
 	Config string `arg:"--config" default:"./config.yaml" help:"path to config file"`
-}
-
-func (args) Description() string {
-	return fmt.Sprintf("legit %s (built %s)", version, buildDate)
 }
 
 func (args) Version() string {

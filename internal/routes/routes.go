@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"git.icyphox.sh/legit/config"
-	"git.icyphox.sh/legit/git"
+	"codeberg.org/maxwelljensen/legit/internal/config"
+	"codeberg.org/maxwelljensen/legit/internal/git"
 	securejoin "github.com/cyphar/filepath-securejoin"
 	"github.com/dustin/go-humanize"
 	"github.com/microcosm-cc/bluemonday"
