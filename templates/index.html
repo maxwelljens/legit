@@ -12,8 +12,8 @@
       <div class="index">
       {{ range .info }}
        <div class="index-name"><a href="/{{ .Name }}">{{ .DisplayName }}</a></div>
-       <div class="desc">{{ .Desc }}</div>
-       <div>{{ .Idle }}</div>
+       <div class="desc">{{ if .Desc }}{{ .Desc }}{{ else }}&nbsp;{{ end }}</div>
+       <div class="index-idle">{{ .Idle }}</div>
       {{ end }}
       </div>
     </main>

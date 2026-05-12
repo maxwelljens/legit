@@ -6,6 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic
 Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Viper config loading with environment variable overrides (`LEGIT_*` prefix)
+- Build-time version and date embedding via ldflags, shown in `--help` and
+  `--version`
+- GoReleaser configuration for cross-platform builds
+
+### Changed
+
+- Complete Swiss-style CSS redesign: crimson red accent, heavy typography,
+  pill-style nav buttons, card-based sections with left red borders, full dark
+  mode, responsive mobile layout
+- Project restructured to standard Go layout (`cmd/legit/`, `internal/`)
+- Module path migrated to `codeberg.org/maxwelljensen/legit`
+- Config library switched from `gopkg.in/yaml.v3` to viper
+- Flag parsing switched from stdlib `flag` to `go-arg`
+- Templates restructured: `repoheader` moved inside `<body>` in all 6
+  templates, missing `</li>` close tags added to nav elements
+
+### Fixed
+
+- Log page: commit message column no longer squashed by `commit-info`
+  (widened message column to 1.3fr, reduced padding, tightened
+  commit-info line-height)
+- Index page: empty descriptions no longer break date alignment (`&nbsp;`
+  fallback, restructured grid with `.index-idle` class)
+- Tree page: mode column now handles long mode strings without wrapping
+  (`minmax(10ch, auto)`)
+- Text overlapping with `commit-info` on long commit messages resolved
+- nav.html: stray `</a>` tag after `</li>` on refs link removed
+- Minor README formatting errors corrected
+
 ## [0.2.6] - 2026-05-12
 
 ### Added

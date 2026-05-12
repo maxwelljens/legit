@@ -15,8 +15,9 @@ The `license` file remains MIT. Each file's copyright and license is documented 
 
 | Action | Command |
 |--------|---------|
-| Build | `go build -o legit` |
-| Run | `go run . --config ./config.yaml` |
+| Build | `go build -o legit ./cmd/legit` |
+| Run | `go run ./cmd/legit --config ./config.yaml` |
+| Release build | `goreleaser --snapshot --clean` |
 | Lint/Typecheck | `golangci-lint run` or `go vet ./...` |
 | Tests | `go test ./...` |
 
@@ -25,41 +26,47 @@ No Makefile. No `go generate` targets. No pre-existing test files.
 ## Project Structure
 
 ```
-├── main.go               # Entrypoint: flags, config, unveil, serve
-├── config/
-│   └── config.go         # YAML config struct + reader
-├── routes/
-│   ├── routes.go         # Handlers: Index, RepoIndex, RepoTree, FileContent, Log, Diff, Refs, Archive, ServeStatic
-│   ├── handler.go        # Route registration via http.NewServeMux + git HTTP protocol multiplexing
-│   ├── template.go       # Template rendering helpers, chroma syntax highlighting, file display
-│   ├── util.go           # Helpers: getDisplayName, isGoModule, getDescription, isIgnored, isUnlisted, MIME helpers
-│   └── git.go            # Git HTTP smart protocol: InfoRefs(), UploadPack() via exec'd git-upload-pack
-├── git/
-│   ├── git.go            # GitRepo struct: Open, Commits, LastCommit, FileContent, Tags, Branches, FindMainBranch, WriteTar
-│   ├── tree.go           # FileTree listing, NiceTree struct
-│   ├── diff.go           # Diff/NiceDiff structs, go-gitdiff parsing
-│   └── service/
-│       ├── service.go    # git-upload-pack exec wrapper, pack-line/flush wire protocol
-│       └── write_flusher.go  # http.Flusher-aware writer for streaming smart protocol responses
-├── templates/            # Go html/template files (10 templates)
-├── static/               # style.css + legit.png favicon
-├── config.yaml           # Default config
-├── contrib/              # Dockerfile, docker-compose.yml, systemd unit
-├── flake.nix             # Nix flake for build + Docker image
-└── .github/workflows/    # Docker build + push to ghcr.io on master/tags
+├── cmd/legit/
+│   ├── main.go             # Entrypoint: args (go-arg), config (viper), unveil, serve
+│   ├── unveil.go           # OpenBSD unveil (build tag: openbsd)
+│   └── unveil_stub.go      # Unveil no-op (build tag: !openbsd)
+├── internal/
+│   ├── config/
+│   │   └── config.go       # YAML config struct + viper reader
+│   ├── routes/
+│   │   ├── routes.go       # Handlers: Index, RepoIndex, RepoTree, FileContent, Log, Diff, Refs, Archive, ServeStatic
+│   │   ├── handler.go      # Route registration via http.NewServeMux + git HTTP protocol multiplexing
+│   │   ├── template.go     # Template rendering helpers, chroma syntax highlighting, file display
+│   │   ├── util.go         # Helpers: getDisplayName, isGoModule, getDescription, isIgnored, isUnlisted, MIME helpers
+│   │   └── git.go          # Git HTTP smart protocol: InfoRefs(), UploadPack() via exec'd git-upload-pack
+│   └── git/
+│       ├── git.go          # GitRepo struct: Open, Commits, LastCommit, FileContent, Tags, Branches, FindMainBranch, WriteTar
+│       ├── tree.go         # FileTree listing, NiceTree struct
+│       ├── diff.go         # Diff/NiceDiff structs, go-gitdiff parsing
+│       └── service/
+│           ├── service.go  # git-upload-pack exec wrapper, pack-line/flush wire protocol
+│           └── write_flusher.go  # http.Flusher-aware writer for streaming smart protocol responses
+├── templates/              # Go html/template files (10 templates)
+├── static/                 # style.css + legit.png favicon
+├── assets/                 # EUPL badge SVG
+├── config.yaml             # Default config
+├── .goreleaser.yaml        # GoReleaser release build config
+├── contrib/                # Dockerfile, docker-compose.yml, systemd unit
+├── flake.nix               # Nix flake for build + Docker image
+└── .github/workflows/      # Docker build + push to ghcr.io on master/tags
 ```
 
 ## Application Architecture & Request Flow
 
-1. **`main.go`**: reads YAML config, calls `UnveilPaths()` (no-op on non-OpenBSD via build tags), creates `http.ServeMux` from `routes.Handlers()`, starts HTTP server.
+1. **`cmd/legit/main.go`**: parses args via `go-arg`, reads config via `viper` (with `LEGIT_` env var overrides), calls `UnveilPaths()` (no-op on non-OpenBSD via build tags), creates `http.ServeMux` from `routes.Handlers()`, starts HTTP server. Version info (`legit --version`) injected via goreleaser ldflags.
 
-2. **Routing** (`routes/handler.go`): uses Go 1.22+ pattern-based `http.NewServeMux` with `{name}`, `{ref}`, `{rest...}` path values. A key pattern — the root `/{name}` and `/{name}/{rest...}` handlers go through **`Multiplex()`** which detects git HTTP smart protocol requests (`info/refs?service=git-upload-pack`, `git-upload-pack` POST) and routes them to git backend, else falls through to `RepoIndex` for web rendering.
+2. **Routing** (`internal/routes/handler.go`): uses Go 1.22+ pattern-based `http.NewServeMux` with `{name}`, `{ref}`, `{rest...}` path values. A key pattern — the root `/{name}` and `/{name}/{rest...}` handlers go through **`Multiplex()`** which detects git HTTP smart protocol requests (`info/refs?service=git-upload-pack`, `git-upload-pack` POST) and routes them to git backend, else falls through to `RepoIndex` for web rendering.
 
-3. **Git operations** (`git/` package): uses `go-git/v5` (pinned to v5.6.1 via replace directive in go.mod). `git.Open(path, ref)` resolves refs to hashes and returns a `GitRepo`. File browsing, commit log, tree listing all use the in-memory go-git API.
+3. **Git operations** (`internal/git/` package): uses `go-git/v5` (pinned to v5.6.1 via replace directive in go.mod). `git.Open(path, ref)` resolves refs to hashes and returns a `GitRepo`. File browsing, commit log, tree listing all use the in-memory go-git API.
 
-4. **Git HTTP smart protocol** (`routes/git.go` + `git/service/`): shells out to `git-upload-pack --stateless-rpc` for clone/fetch over HTTPS. **Push is explicitly blocked** at the handler level with `"no pushing allowed!"`.
+4. **Git HTTP smart protocol** (`internal/routes/git.go` + `internal/git/service/`): shells out to `git-upload-pack --stateless-rpc` for clone/fetch over HTTPS. **Push is explicitly blocked** at the handler level with `"no pushing allowed!"`.
 
-5. **Archive downloads** (`routes.go:Archive`): streams tar.gz on-the-fly via `GitRepo.WriteTar()` + `compress/gzip`.
+5. **Archive downloads** (`internal/routes/routes.go:Archive`): streams tar.gz on-the-fly via `GitRepo.WriteTar()` + `compress/gzip`.
 
 6. **Templates**: all rendered via `template.ParseGlob(tpath)` per request (not cached — re-parsed every time). Templates are split into `define` blocks: `head`, `nav`, `repoheader`, `index`, `repo`, `tree`, `file`, `log`, `commit`, `refs`, `404`, `500`.
 
@@ -67,7 +74,6 @@ No Makefile. No `go generate` targets. No pre-existing test files.
 
 - **`go.mod replace directives`**: `go-git/v5` is pinned to v5.6.1 (not v5.13.x as in go.sum) via a replace directive. `go-gitdiff` has `sergi/go-diff` replaced to v1.1.0. These overrides are intentional — don't remove them.
 - **No template caching**: `template.ParseGlob` is called per-request in every handler. This is by design (hot-reload friendly) but a perf footgun.
-- **`getAllRepos()` is unused** — leftover code that does recursive repo scanning (bare repo detection via HEAD file). The active Index handler reads repos at the top level of `scanPath` only.
 - **`description` file**: per-repo descriptions are read from a plain `description` file at the repo root, not from git config.
 - **`securejoin` everywhere**: all path construction from user input (repo name, file paths) uses `github.com/cyphar/filepath-securejoin` — a security-critical pattern. Never use raw `filepath.Join` with user input.
 - **Static path traversal**: `ServeStatic` goes through `securejoin` too — `{file}` pattern is safe.
@@ -123,5 +129,5 @@ No tests exist yet. The project has no test files. When writing tests:
 
 - Run behind TLS-terminating proxy (nginx, relayd).
 - Systemd unit at `contrib/legit.service` with `ProtectSystem=strict`.
-- Docker images: `ghcr.io/icyphox/legit:{master,latest,vX.Y.Z}`.
+- Docker images: `ghcr.io/<owner>/legit:{master,latest,vX.Y.Z}` (uses `${{ github.repository }}` from the workflow).
 - Docker compose at `contrib/docker-compose.yml` mounts repos, config, templates, and static from host.
