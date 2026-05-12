@@ -2,47 +2,51 @@ package config
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 
-	"gopkg.in/yaml.v3"
+	"github.com/spf13/viper"
 )
 
 type Config struct {
 	Repo struct {
-		ScanPath   string   `yaml:"scanPath"`
-		Readme     []string `yaml:"readme"`
-		MainBranch []string `yaml:"mainBranch"`
-		Ignore     []string `yaml:"ignore,omitempty"`
-		Unlisted   []string `yaml:"unlisted,omitempty"`
-	} `yaml:"repo"`
+		ScanPath   string   `mapstructure:"scanPath"`
+		Readme     []string `mapstructure:"readme"`
+		MainBranch []string `mapstructure:"mainBranch"`
+		Ignore     []string `mapstructure:"ignore,omitempty"`
+		Unlisted   []string `mapstructure:"unlisted,omitempty"`
+	} `mapstructure:"repo"`
 	Dirs struct {
-		Templates string `yaml:"templates"`
-		Static    string `yaml:"static"`
-	} `yaml:"dirs"`
+		Templates string `mapstructure:"templates"`
+		Static    string `mapstructure:"static"`
+	} `mapstructure:"dirs"`
 	Meta struct {
-		Title           string `yaml:"title"`
-		Description     string `yaml:"description"`
-		SyntaxHighlight string `yaml:"syntaxHighlight"`
-	} `yaml:"meta"`
+		Title           string `mapstructure:"title"`
+		Description     string `mapstructure:"description"`
+		SyntaxHighlight string `mapstructure:"syntaxHighlight"`
+	} `mapstructure:"meta"`
 	Server struct {
-		Name string `yaml:"name,omitempty"`
-		Host string `yaml:"host"`
-		Port int    `yaml:"port"`
-	} `yaml:"server"`
+		Name string `mapstructure:"name,omitempty"`
+		Host string `mapstructure:"host"`
+		Port int    `mapstructure:"port"`
+	} `mapstructure:"server"`
 }
 
 func Read(f string) (*Config, error) {
-	b, err := os.ReadFile(f)
-	if err != nil {
+	v := viper.New()
+	v.SetConfigFile(f)
+	v.SetEnvPrefix("LEGIT")
+	v.AutomaticEnv()
+
+	if err := v.ReadInConfig(); err != nil {
 		return nil, fmt.Errorf("reading config: %w", err)
 	}
 
-	c := Config{}
-	if err := yaml.Unmarshal(b, &c); err != nil {
+	c := &Config{}
+	if err := v.Unmarshal(c); err != nil {
 		return nil, fmt.Errorf("parsing config: %w", err)
 	}
 
+	var err error
 	if c.Repo.ScanPath, err = filepath.Abs(c.Repo.ScanPath); err != nil {
 		return nil, err
 	}
@@ -53,5 +57,5 @@ func Read(f string) (*Config, error) {
 		return nil, err
 	}
 
-	return &c, nil
+	return c, nil
 }

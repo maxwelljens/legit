@@ -5,15 +5,36 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	"git.icyphox.sh/legit/config"
 	"git.icyphox.sh/legit/routes"
 )
 
+var (
+	version   = "dev"
+	buildDate = "unknown"
+)
+
+func init() {
+	flag.Usage = func() {
+		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "legit %s (built %s)\n\nUsage:\n", version, buildDate)
+		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "  legit [flags]\n\nFlags:\n")
+		flag.PrintDefaults()
+	}
+}
+
 func main() {
 	var cfg string
+	var showVersion bool
 	flag.StringVar(&cfg, "config", "./config.yaml", "path to config file")
+	flag.BoolVar(&showVersion, "version", false, "print version and exit")
 	flag.Parse()
+
+	if showVersion {
+		fmt.Printf("legit %s (built %s)\n", version, buildDate)
+		os.Exit(0)
+	}
 
 	c, err := config.Read(cfg)
 	if err != nil {
