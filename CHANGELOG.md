@@ -8,6 +8,20 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-05-12
+
+### Added
+
+- Configurable favicon via `meta.favicon` config option, supporting SVG, PNG,
+  and JPG with automatic MIME type detection from file extension
+- Theme toggle in navigation bar with three modes: system (follows OS
+  preference), light, and dark; preference persisted via cookie
+
+### Fixed
+
+- Diff page: added spacing between the filename header row (file type badge,
+  file links) and the diff `<pre>` content block
+
 ## [0.2.7] - 2026-05-12
 
 ### Added

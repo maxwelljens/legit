@@ -517,6 +517,7 @@ main a:hover {
   line-height: 1.5;
   background: var(--light);
   padding: 1rem;
+  margin-top: 0.5rem;
   border-radius: var(--border-radius);
 }
 
