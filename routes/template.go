@@ -18,7 +18,7 @@ import (
 func (d *deps) Write404(w http.ResponseWriter) {
 	tpath := filepath.Join(d.c.Dirs.Templates, "*")
 	t := template.Must(template.ParseGlob(tpath))
-	w.WriteHeader(404)
+	w.WriteHeader(http.StatusNotFound)
 	if err := t.ExecuteTemplate(w, "404", nil); err != nil {
 		log.Printf("404 template: %s", err)
 	}
@@ -27,7 +27,7 @@ func (d *deps) Write404(w http.ResponseWriter) {
 func (d *deps) Write500(w http.ResponseWriter) {
 	tpath := filepath.Join(d.c.Dirs.Templates, "*")
 	t := template.Must(template.ParseGlob(tpath))
-	w.WriteHeader(500)
+	w.WriteHeader(http.StatusInternalServerError)
 	if err := t.ExecuteTemplate(w, "500", nil); err != nil {
 		log.Printf("500 template: %s", err)
 	}
@@ -145,6 +145,5 @@ func (d *deps) showFile(content string, data map[string]any, w http.ResponseWrit
 func (d *deps) showRaw(content string, w http.ResponseWriter) {
 	w.WriteHeader(http.StatusOK)
 	w.Header().Set("Content-Type", "text/plain")
-	w.Write([]byte(content))
-	return
+	_, _ = w.Write([]byte(content))
 }

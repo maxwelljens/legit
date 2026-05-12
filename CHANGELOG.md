@@ -6,7 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic
 Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.5] — 2025-01-26
+## [0.2.6] - 2026-05-12
+
+### Added
+
+- Reference links displayed in commit log page (#54)
+- Symlink resolution when scanning for git repositories (#59)
+
+### Fixed
+
+- Malformed HTML in templates (#61)
+- Correct reader variable used in git operations (#58)
+
+### Changed
+
+- Default scan path updated to `/var/git` (#60)
+- Dependency bumps: go-git v5.13.2, golang.org/x/crypto v0.31.0
+- Path joining hardened with securejoin across all routes
+- Code quality: all golangci-lint issues resolved (errcheck, errorlint,
+gocritic, godoclint, perfsprint, staticcheck, unused, usestdlibvars)
+
+## [0.2.5] - 2025-01-26
 
 ### Changed
 
@@ -14,7 +34,7 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 - CSS: colours, dark mode refinements
 - Routes: README content sanitised for non-Markdown files (uses &lt;pre&gt;)
 
-## [0.2.4] — 2024-10-06
+## [0.2.4] - 2024-10-06
 
 ### Added
 
@@ -30,7 +50,7 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 - Dependencies bumped
 - README reworded with Docker image references
 
-## [0.2.3] — 2024-07-13
+## [0.2.3] - 2024-07-13
 
 ### Added
 
@@ -50,7 +70,3 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Raw file view accidentally removed code re-added
 - `getDisplayName` now works correctly for repos with `.git` suffix
-
-[0.2.5]: https://git.icyphox.sh/legit/compare/v0.2.4...v0.2.5
-[0.2.4]: https://git.icyphox.sh/legit/compare/v0.2.3...v0.2.4
-[0.2.3]: https://git.icyphox.sh/legit/compare/v0.2.2...v0.2.3

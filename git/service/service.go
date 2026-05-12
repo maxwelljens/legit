@@ -79,13 +79,13 @@ func (c *ServiceCommand) UploadPack() error {
 
 	stdoutPipe, _ := cmd.StdoutPipe()
 	cmd.Stderr = cmd.Stdout
-	defer stdoutPipe.Close()
+	defer func() { _ = stdoutPipe.Close() }()
 
 	stdinPipe, err := cmd.StdinPipe()
 	if err != nil {
 		return err
 	}
-	defer stdinPipe.Close()
+	defer func() { _ = stdinPipe.Close() }()
 
 	if err := cmd.Start(); err != nil {
 		log.Printf("git: failed to start git-upload-pack: %s", err)
@@ -96,7 +96,7 @@ func (c *ServiceCommand) UploadPack() error {
 		log.Printf("git: failed to copy stdin: %s", err)
 		return err
 	}
-	stdinPipe.Close()
+	_ = stdinPipe.Close()
 
 	if _, err := io.Copy(newWriteFlusher(c.Stdout), stdoutPipe); err != nil {
 		log.Printf("git: failed to copy stdout: %s", err)

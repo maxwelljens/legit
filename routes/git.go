@@ -31,7 +31,7 @@ func (d *deps) InfoRefs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := cmd.InfoRefs(); err != nil {
-		http.Error(w, err.Error(), 500)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		log.Printf("git: failed to execute git-upload-pack (info/refs) %s", err)
 		return
 	}
@@ -64,16 +64,16 @@ func (d *deps) UploadPack(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Content-Encoding") == "gzip" {
 		reader, err = gzip.NewReader(r.Body)
 		if err != nil {
-			http.Error(w, err.Error(), 500)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
 			log.Printf("git: failed to create gzip reader: %s", err)
 			return
 		}
-		defer reader.Close()
+		defer func() { _ = reader.Close() }()
 	}
 
 	cmd.Stdin = reader
 	if err := cmd.UploadPack(); err != nil {
-		http.Error(w, err.Error(), 500)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		log.Printf("git: failed to execute git-upload-pack %s", err)
 		return
 	}

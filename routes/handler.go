@@ -13,17 +13,18 @@ func (d *deps) Multiplex(w http.ResponseWriter, r *http.Request) {
 
 	if r.URL.RawQuery == "service=git-receive-pack" {
 		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("no pushing allowed!"))
+		_, _ = w.Write([]byte("no pushing allowed!"))
 		return
 	}
 
-	if path == "info/refs" &&
+	switch {
+	case path == "info/refs" &&
 		r.URL.RawQuery == "service=git-upload-pack" &&
-		r.Method == "GET" {
+		r.Method == http.MethodGet:
 		d.InfoRefs(w, r)
-	} else if path == "git-upload-pack" && r.Method == "POST" {
+	case path == "git-upload-pack" && r.Method == http.MethodPost:
 		d.UploadPack(w, r)
-	} else if r.Method == "GET" {
+	case r.Method == http.MethodGet:
 		d.RepoIndex(w, r)
 	}
 }

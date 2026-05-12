@@ -39,7 +39,7 @@ func (g *GitRepo) FileTree(path string) ([]NiceTree, error) {
 	return files, nil
 }
 
-// A nicer git tree representation.
+// NiceTree is a nicer git tree representation.
 type NiceTree struct {
 	Name      string
 	Mode      string

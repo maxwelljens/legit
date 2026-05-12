@@ -175,8 +175,6 @@ func (d *deps) RepoIndex(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-
-	return
 }
 
 func (d *deps) RepoTree(w http.ResponseWriter, r *http.Request) {
@@ -217,7 +215,6 @@ func (d *deps) RepoTree(w http.ResponseWriter, r *http.Request) {
 	data["dotdot"] = filepath.Dir(treePath)
 
 	d.listFiles(files, data, w)
-	return
 }
 
 func (d *deps) FileContent(w http.ResponseWriter, r *http.Request) {
@@ -308,7 +305,7 @@ func (d *deps) Archive(w http.ResponseWriter, r *http.Request) {
 	}
 
 	gw := gzip.NewWriter(w)
-	defer gw.Close()
+	defer func() { _ = gw.Close() }()
 
 	prefix := fmt.Sprintf("%s-%s", name, ref)
 	err = gr.WriteTar(gw, prefix)

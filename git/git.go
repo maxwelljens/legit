@@ -2,6 +2,7 @@ package git
 
 import (
 	"archive/tar"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -48,23 +49,23 @@ type infoWrapper struct {
 	isDir   bool
 }
 
-func (self *TagList) Len() int {
-	return len(self.refs)
+func (t *TagList) Len() int {
+	return len(t.refs)
 }
 
-func (self *TagList) Swap(i, j int) {
-	self.refs[i], self.refs[j] = self.refs[j], self.refs[i]
+func (t *TagList) Swap(i, j int) {
+	t.refs[i], t.refs[j] = t.refs[j], t.refs[i]
 }
 
-// sorting tags in reverse chronological order
-func (self *TagList) Less(i, j int) bool {
+// Less sorts tags in reverse chronological order.
+func (t *TagList) Less(i, j int) bool {
 	var dateI time.Time
 	var dateJ time.Time
 
-	if self.refs[i].tag != nil {
-		dateI = self.refs[i].tag.Tagger.When
+	if t.refs[i].tag != nil {
+		dateI = t.refs[i].tag.Tagger.When
 	} else {
-		c, err := self.r.CommitObject(self.refs[i].ref.Hash())
+		c, err := t.r.CommitObject(t.refs[i].ref.Hash())
 		if err != nil {
 			dateI = time.Now()
 		} else {
@@ -72,10 +73,10 @@ func (self *TagList) Less(i, j int) bool {
 		}
 	}
 
-	if self.refs[j].tag != nil {
-		dateJ = self.refs[j].tag.Tagger.When
+	if t.refs[j].tag != nil {
+		dateJ = t.refs[j].tag.Tagger.When
 	} else {
-		c, err := self.r.CommitObject(self.refs[j].ref.Hash())
+		c, err := t.r.CommitObject(t.refs[j].ref.Hash())
 		if err != nil {
 			dateJ = time.Now()
 		} else {
@@ -117,10 +118,12 @@ func (g *GitRepo) Commits() ([]*CommitReference, error) {
 	}
 
 	commitRefs := []*CommitReference{}
-	ci.ForEach(func(c *object.Commit) error {
+	if err := ci.ForEach(func(c *object.Commit) error {
 		commitRefs = append(commitRefs, &CommitReference{commit: c})
 		return nil
-	})
+	}); err != nil {
+		return nil, err
+	}
 
 	// new we fetch for possible tags for each commit
 	iter, err := g.r.References()
@@ -131,12 +134,12 @@ func (g *GitRepo) Commits() ([]*CommitReference, error) {
 	if err := iter.ForEach(func(ref *plumbing.Reference) error {
 		for _, c := range commitRefs {
 			obj, err := g.r.TagObject(ref.Hash())
-			switch err {
-			case nil:
+			switch {
+			case err == nil:
 				if obj.Target == c.commit.Hash {
 					c.AddReference(ref)
 				}
-			case plumbing.ErrObjectNotFound:
+			case errors.Is(err, plumbing.ErrObjectNotFound):
 				if c.commit.Hash == ref.Hash() {
 					c.AddReference(ref)
 				}
@@ -166,12 +169,12 @@ func (g *GitRepo) LastCommit() (*CommitReference, error) {
 	commitRef := &CommitReference{commit: c}
 	if err := iter.ForEach(func(ref *plumbing.Reference) error {
 		obj, err := g.r.TagObject(ref.Hash())
-		switch err {
-		case nil:
+		switch {
+		case err == nil:
 			if obj.Target == commitRef.commit.Hash {
 				commitRef.AddReference(ref)
 			}
-		case plumbing.ErrObjectNotFound:
+		case errors.Is(err, plumbing.ErrObjectNotFound):
 			if commitRef.commit.Hash == ref.Hash() {
 				commitRef.AddReference(ref)
 			}
@@ -222,13 +225,13 @@ func (g *GitRepo) Tags() ([]*TagReference, error) {
 
 	if err := iter.ForEach(func(ref *plumbing.Reference) error {
 		obj, err := g.r.TagObject(ref.Hash())
-		switch err {
-		case nil:
+		switch {
+		case err == nil:
 			tags = append(tags, &TagReference{
 				ref: ref,
 				tag: obj,
 			})
-		case plumbing.ErrObjectNotFound:
+		case errors.Is(err, plumbing.ErrObjectNotFound):
 			tags = append(tags, &TagReference{
 				ref: ref,
 			})
@@ -268,14 +271,14 @@ func (g *GitRepo) FindMainBranch(branches []string) (string, error) {
 			return b, nil
 		}
 	}
-	return "", fmt.Errorf("unable to find main branch")
+	return "", errors.New("unable to find main branch")
 }
 
 // WriteTar writes itself from a tree into a binary tar file format.
 // prefix is root folder to be appended.
 func (g *GitRepo) WriteTar(w io.Writer, prefix string) error {
 	tw := tar.NewWriter(w)
-	defer tw.Close()
+	defer func() { _ = tw.Close() }()
 
 	c, err := g.r.CommitObject(g.h)
 	if err != nil {
@@ -313,17 +316,17 @@ func (g *GitRepo) WriteTar(w io.Writer, prefix string) error {
 				return err
 			}
 
-			reader, err := file.Blob.Reader()
+			reader, err := file.Reader()
 			if err != nil {
 				return err
 			}
 
 			_, err = io.Copy(tw, reader)
 			if err != nil {
-				reader.Close()
+				_ = reader.Close()
 				return err
 			}
-			reader.Close()
+			_ = reader.Close()
 		}
 	}
 

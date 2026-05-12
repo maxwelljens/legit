@@ -25,7 +25,7 @@ type Diff struct {
 	IsDelete      bool
 }
 
-// A nicer git diff representation.
+// NiceDiff is a nicer git diff representation.
 type NiceDiff struct {
 	Commit struct {
 		Message string
