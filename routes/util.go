@@ -58,6 +58,7 @@ type repoInfo struct {
 
 func (d *deps) getAllRepos() ([]repoInfo, error) {
 	repos := []repoInfo{}
+	seen := map[string]bool{}
 	max := strings.Count(d.c.Repo.ScanPath, string(os.PathSeparator)) + 2
 
 	err := filepath.WalkDir(d.c.Repo.ScanPath, func(path string, de fs.DirEntry, err error) error {
@@ -91,6 +92,36 @@ func (d *deps) getAllRepos() ([]repoInfo, error) {
 					// Since we found a Git repo, we don't want to recurse
 					// further
 					return fs.SkipDir
+				}
+			}
+		} else if de.Type()&fs.ModeSymlink != 0 {
+			if d.isIgnored(path) {
+				return nil
+			}
+
+			target, err := filepath.EvalSymlinks(path)
+			if err != nil {
+				log.Printf("failed to resolve symlink %s: %v", path, err)
+				return nil
+			}
+
+			// Avoid duplicates if multiple symlinks point to the same target
+			if seen[target] {
+				return nil
+			}
+			seen[target] = true
+
+			if _, err := os.Stat(filepath.Join(target, "HEAD")); err == nil {
+				repo, err := git.Open(target, "")
+				if err != nil {
+					log.Println(err)
+				} else {
+					relpath, _ := filepath.Rel(d.c.Repo.ScanPath, path)
+					repos = append(repos, repoInfo{
+						Git:      repo,
+						Path:     relpath,
+						Category: d.category(path),
+					})
 				}
 			}
 		}
