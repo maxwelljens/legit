@@ -14,10 +14,28 @@
   --mono-font: "JetBrains Mono", "SF Mono", SFMono-Regular, ui-monospace, "DejaVu Sans Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
   --border-radius: 4px;
+  --diff-add: #2e7d32;
+  --diff-del: #c62828;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --red: #e8494f;
+  --red-dark: #c1272d;
+  --red-light: #f06a6f;
+  --white: #0d0d0d;
+  --light: #1a1a1a;
+  --light-gray: #2a2a2a;
+  --medium-gray: #3a3a3a;
+  --gray: #888;
+  --dark: #ccc;
+  --darker: #eee;
+  --diff-add: #66bb6a;
+  --diff-del: #ef5350;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark light;
     --red: #e8494f;
     --red-dark: #c1272d;
@@ -29,6 +47,8 @@
     --gray: #888;
     --dark: #ccc;
     --darker: #eee;
+    --diff-add: #66bb6a;
+    --diff-del: #ef5350;
   }
 }
 
@@ -596,23 +616,11 @@ main a:hover {
 }
 
 .diff-add {
-  color: #2e7d32;
-}
-
-@media (prefers-color-scheme: dark) {
-  .diff-add {
-    color: #66bb6a;
-  }
+  color: var(--diff-add);
 }
 
 .diff-del {
-  color: #c62828;
-}
-
-@media (prefers-color-scheme: dark) {
-  .diff-del {
-    color: #ef5350;
-  }
+  color: var(--diff-del);
 }
 
 .diff-noop {
@@ -852,4 +860,46 @@ main h3:only-child {
   header h2 {
     font-size: 1.1rem;
   }
+}
+
+/* ── Theme Toggle ── */
+
+#theme-toggle {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 2px solid var(--medium-gray);
+  border-radius: var(--border-radius);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--darker);
+  transition: all 0.15s ease;
+  line-height: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#theme-toggle:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+#theme-toggle.theme-system::before { content: "🖥"; }
+#theme-toggle.theme-light::before  { content: "☀"; }
+#theme-toggle.theme-dark::before   { content: "☾"; }
+
+.theme-label {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gray);
+  display: flex;
+  align-items: center;
+  padding-right: 0.3rem;
 }

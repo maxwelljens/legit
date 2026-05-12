@@ -28,5 +28,49 @@
     <meta name="go-import" content="{{ .servername}}/{{ .name }} git https://{{ .servername }}/{{ .name }}">
     {{ end }}
     <!-- other meta tags here -->
+    <script>
+    (function() {
+      function getCookie(name) {
+        var m = document.cookie.match('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]*)');
+        return m ? m[1] : null;
+      }
+      var theme = getCookie('theme') || 'system';
+
+      // Apply theme to <html> immediately (prevents flash of wrong theme)
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      else if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      else document.documentElement.removeAttribute('data-theme');
+
+      function updateButton(t) {
+        var btn = document.getElementById('theme-toggle');
+        if (btn) {
+          btn.className = 'theme-' + t;
+          btn.textContent = t;
+        }
+      }
+
+      // Update button once DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { updateButton(theme); });
+      } else {
+        updateButton(theme);
+      }
+
+      window.__themeState = theme;
+      window.__themeApply = function(t) {
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        else if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        else document.documentElement.removeAttribute('data-theme');
+        updateButton(t);
+        window.__themeState = t;
+      };
+    })();
+    function cycleTheme() {
+      var cur = window.__themeState || 'system';
+      var next = cur === 'system' ? 'light' : cur === 'light' ? 'dark' : 'system';
+      document.cookie = 'theme=' + next + '; path=/; max-age=31536000; SameSite=Lax';
+      window.__themeApply(next);
+    }
+    </script>
   </head>
 {{ end }}

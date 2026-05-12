@@ -9,6 +9,8 @@
       <li><a href="/{{ .name }}/log/{{ .ref }}">log</a></li>
       {{ end }}
     {{ end }}
+    <li class="theme-label">Theme</li>
+    <li><button id="theme-toggle" onclick="cycleTheme()">system</button></li>
     </ul>
   </nav>
 {{ end }}
