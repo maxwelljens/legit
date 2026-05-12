@@ -224,7 +224,6 @@ main a:hover {
   font-weight: 600;
   font-size: 1.05rem;
   padding: 0.4rem 0;
-  grid-column: 1;
 }
 
 .index-name a {
@@ -261,11 +260,11 @@ main a:hover {
 }
 
 .index > div:nth-child(3n) {
-  grid-column: 2;
+  grid-column: 1 / -1;
 }
 
 .index > div:nth-child(3n-1) {
-  grid-column: 1 / -1;
+  grid-column: 2;
 }
 
 .index > div:nth-child(1) {
@@ -273,7 +272,7 @@ main a:hover {
 }
 
 .index > div:nth-child(2) {
-  grid-column: 1 / -1;
+  grid-column: 2;
 }
 
 /* clone url */
@@ -354,7 +353,7 @@ main a:hover {
 
 .log {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(14rem, 1fr);
+  grid-template-columns: 1fr auto;
   grid-row-gap: 0;
 }
 
@@ -387,14 +386,14 @@ main a:hover {
   padding-top: 0;
 }
 
-.log > div:nth-child(4n+1) .commit-hash {
+.commit-hash {
   font-family: var(--mono-font);
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--red);
 }
 
-.log > div:nth-child(4n+1) .commit-hash:hover {
+.commit-hash:hover {
   text-decoration: underline;
 }
 
@@ -407,24 +406,23 @@ main a:hover {
   overflow: hidden;
 }
 
-.log > div:nth-child(4n+2) {
+.log > div:nth-child(4n+2),
+.log > div:nth-child(4n+4) {
   text-align: right;
   font-size: 0.8rem;
   color: var(--gray);
   padding-top: 0.1rem;
   line-height: 1.4;
+  max-width: 22rem;
+  overflow-wrap: break-word;
 }
 
-.log > div:nth-child(4n+2) .commit-email {
+.log > div:nth-child(4n+2) .commit-email,
+.log > div:nth-child(4n+4) .commit-email {
   display: none;
 }
 
-.log > div:nth-child(4n+4) {
-  font-size: 0.8rem;
-  color: var(--gray);
-  padding-top: 0.2rem;
-  line-height: 1.4;
-}
+
 
 /* ── Readme ── */
 

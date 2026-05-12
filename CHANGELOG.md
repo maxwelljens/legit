@@ -8,6 +8,8 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-05-12
+
 ### Added
 
 - Viper config loading with environment variable overrides (`LEGIT_*` prefix)

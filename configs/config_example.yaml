@@ -1,0 +1,19 @@
+repo:
+  scanPath: /var/git
+  readme:
+    - readme
+    - README
+    - readme.md
+    - README.md
+  mainBranch:
+    - master
+dirs:
+  templates: ./templates
+  static: ./static
+meta:
+  title: legit
+  description: Oui, il est le git!
+server:
+  name: example.org
+  host: 0.0.0.0
+  port: 5555
