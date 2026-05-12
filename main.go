@@ -1,14 +1,13 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 
 	"git.icyphox.sh/legit/config"
 	"git.icyphox.sh/legit/routes"
+	"github.com/alexflint/go-arg"
 )
 
 var (
@@ -16,27 +15,23 @@ var (
 	buildDate = "unknown"
 )
 
-func init() {
-	flag.Usage = func() {
-		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "legit %s (built %s)\n\nUsage:\n", version, buildDate)
-		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "  legit [flags]\n\nFlags:\n")
-		flag.PrintDefaults()
-	}
+type args struct {
+	Config string `arg:"--config" default:"./config.yaml" help:"path to config file"`
+}
+
+func (args) Description() string {
+	return fmt.Sprintf("legit %s (built %s)", version, buildDate)
+}
+
+func (args) Version() string {
+	return fmt.Sprintf("legit %s (built %s)", version, buildDate)
 }
 
 func main() {
-	var cfg string
-	var showVersion bool
-	flag.StringVar(&cfg, "config", "./config.yaml", "path to config file")
-	flag.BoolVar(&showVersion, "version", false, "print version and exit")
-	flag.Parse()
+	var a args
+	arg.MustParse(&a)
 
-	if showVersion {
-		fmt.Printf("legit %s (built %s)\n", version, buildDate)
-		os.Exit(0)
-	}
-
-	c, err := config.Read(cfg)
+	c, err := config.Read(a.Config)
 	if err != nil {
 		log.Fatal(err)
 	}
