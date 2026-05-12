@@ -7,6 +7,8 @@
     Frenchman, and saying <em>"Oui, il est le git!"</em>
 </p>
 
+![Screenshot](/assets/screenshot.png)
+
 ![Codeberg Release](https://img.shields.io/gitea/v/release/maxwelljensen/legit?gitea_url=https%3A%2F%2Fcodeberg.org&style=for-the-badge)
 ![Codeberg License](assets/eupl-12-badge.svg)
 
